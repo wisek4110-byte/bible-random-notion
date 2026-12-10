@@ -312,7 +312,6 @@ button{cursor:pointer}
             <div class="seg" id="segMode"><button data-v="color" aria-pressed="true">단색</button><button data-v="photo" aria-pressed="false">사진</button></div></div>
           <div id="lookColor">
             <div class="sw" id="swatches"></div>
-            <p class="note" id="colorNow"></p>
           </div>
           <div id="lookPhoto" hidden>
             <div class="ph">
@@ -322,17 +321,14 @@ button{cursor:pointer}
                 <button class="btn" id="phRemove">사진 빼기</button>
               </div>
             </div>
-            <p class="note">사진은 한 장만 둘 수 있어요. 새로 올리면 바뀌어요.</p>
-            <span class="sub-lb" id="phColorsLb">크게 볼 때 바탕색 (사진에서 고른 색)</span>
+            <span class="sub-lb" id="phColorsLb">크게 볼 때 바탕색</span>
             <div class="sw" id="phColors"></div>
           </div>
         </div>
         <div class="fld"><div class="fh"><span class="lb">글씨 굵기</span>
           <div class="seg" id="segWeight"><button data-v="thin">가늘게</button><button data-v="normal">보통</button><button data-v="bold">굵게</button></div></div></div>
-        <div class="fld"><div class="fh"><span class="lb">노션 화면</span>
-          <div class="seg" id="segTheme"><button data-v="auto">자동</button><button data-v="light">밝게</button><button data-v="dark">어둡게</button></div></div>
-          <p class="note">노션과 같은 밝기로 맞춰 주세요. 자동은 컴퓨터·휴대폰 화면 모드를 따라요. 노션만 어둡게 쓰고 있어서 위젯 뒤가 하얗게 보이면 '어둡게'를, 반대로 검게 보이면 '밝게'를 골라 주세요.</p></div>
-        <p class="note" id="syncNote"></p>
+        <div class="fld"><div class="fh"><span class="lb">테마</span>
+          <div class="seg" id="segTheme"><button data-v="auto">자동</button><button data-v="light">밝게</button><button data-v="dark">어둡게</button></div></div></div>
       </div>
     </div>
   </section>
@@ -985,7 +981,6 @@ function renderLook(){
   $('swatches').innerHTML = PRESETS.map(function(p){
     return '<button style="--s:' + p[0] + '" data-color="' + p[0] + '" aria-pressed="' + (p[0] === L.color) + '" aria-label="' + p[1] + (p[0] === '#818C68' ? ' (기본)' : '') + '" title="' + p[1] + '"></button>';
   }).join('') + '<label class="' + (isPreset ? '' : 'on') + '" style="--s:' + L.color + '" title="직접 고르기"><input type="color" id="colorInput" value="' + L.color.toLowerCase() + '" aria-label="색 직접 고르기"></label>';
-  $('colorNow').textContent = '지금 색 ' + L.color + (isPreset ? '' : ' (직접 고른 색)') + '. 맨 끝 무지개 동그라미를 누르면 다른 색도 고를 수 있어요.';
   var th = $('phThumb'), has = !!(S.photo && S.photo.data);
   th.style.backgroundImage = has ? 'url("' + S.photo.data + '")' : 'none'; th.textContent = has ? '' : '사진 없음';
   $('phPick').firstChild.nodeValue = has ? '다른 사진으로' : '사진 올리기';
@@ -993,9 +988,6 @@ function renderLook(){
   var cols = L.photoColors.length ? L.photoColors : (L.photoColor ? [L.photoColor] : []);
   $('phColorsLb').hidden = !cols.length;
   $('phColors').innerHTML = cols.map(function(c){ return '<button style="--s:' + c + '" data-color="' + c + '" aria-pressed="' + (c === L.photoColor) + '" aria-label="바탕색 ' + c + '"></button>'; }).join('');
-  $('syncNote').textContent = !HAS_API ? '담은 말씀, 필사, 꾸미기는 이 기기에만 저장돼요. 노션 주소에 s=, k= 를 넣으면 컴퓨터와 휴대폰이 같아지고, 성경읽기에서 남긴 구절도 함께 나와요.'
-    : S.api === 'err' ? '지금은 연결이 안 돼서 이 기기에 먼저 저장했어요. 다음에 열 때 다시 보내요.'
-    : '담은 말씀, 필사, 꾸미기는 컴퓨터와 휴대폰에 함께 저장돼요.';
 }
 function saveLook(){ lsSet('look', S.look); applyLook(); renderLook(); sendLook(); }
 $('segMode').addEventListener('click', function(e){
