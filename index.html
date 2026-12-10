@@ -172,6 +172,7 @@ button{cursor:pointer}
 .sv-f{display:flex;align-items:center;gap:10px;font-size:12.5px;color:var(--psoft);margin-right:-8px}
 .sv-r{font-weight:650;color:var(--pink)}
 .sv .ib.on .hf{fill:currentColor}
+.warn{margin:4px 0 0;padding:10px 12px;border-radius:10px;background:var(--paper2);color:var(--pink);font-size:12.5px;line-height:1.5}
 .empty{margin:10px 0 4px;color:var(--psoft);font-size:13.5px;line-height:1.6}
 
 .fld{padding:14px 0;border-top:1px solid var(--pline)}
@@ -329,6 +330,7 @@ button{cursor:pointer}
           <div class="seg" id="segWeight"><button data-v="thin">가늘게</button><button data-v="normal">보통</button><button data-v="bold">굵게</button></div></div></div>
         <div class="fld"><div class="fh"><span class="lb">테마</span>
           <div class="seg" id="segTheme"><button data-v="auto">자동</button><button data-v="light">밝게</button><button data-v="dark">어둡게</button></div></div></div>
+        <p class="warn" id="apiWarn" hidden></p>
       </div>
     </div>
   </section>
@@ -1003,6 +1005,11 @@ function renderLook(){
   $('phRemove').hidden = !has;
   var cols = L.photoColors.length ? L.photoColors : (L.photoColor ? [L.photoColor] : []);
   $('phColorsLb').hidden = !cols.length;
+  var w = $('apiWarn'), e = String(S.apiErr || '');
+  w.hidden = !(HAS_API && S.api === 'err');
+  w.textContent = /unknown function/.test(e) ? '저장 연결이 안 돼요: Apps Script를 새 버전으로 배포해 주세요.'
+    : /access key|SHELF_KEY/.test(e) ? '저장 연결이 안 돼요: 노션 주소의 k= 값이 맞지 않아요.'
+    : '저장 연결이 안 돼요: 노션 주소의 s= 값(배포ID)을 확인해 주세요.';
   $('phColors').innerHTML = cols.map(function(c){ return '<button style="--s:' + c + '" data-color="' + c + '" aria-pressed="' + (c === L.photoColor) + '" aria-label="바탕색 ' + c + '"></button>'; }).join('');
 }
 function saveLook(){ lsSet('look', S.look); applyLook(); renderLook(); sendLook(); }

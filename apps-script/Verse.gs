@@ -129,8 +129,7 @@ function verseSetup() {
   if (m) {
     Logger.log('노션에 /embed 로 붙일 주소:\n' + VERSE.PAGE + '?s=' + m[1] + '&k=' + key);
   } else {
-    Logger.log('웹 앱 주소를 찾지 못했어요. 배포 → 배포 관리에서 웹 앱 주소(…/macros/s/배포ID/exec)의 배포ID를 확인해,\n' +
-      VERSE.PAGE + '?s=배포ID&k=' + key + '\n형태로 붙여 주세요. (성경 책장 위젯과 같은 배포ID, 같은 키예요)');
+    Logger.log('여기서는 웹 앱 주소를 읽지 못했어요. 노션에 붙인 성경 책장 위젯 주소의 s= 값(배포ID)과 k= 값을 그대로 쓰면 돼요.');
   }
 }
 
