@@ -528,6 +528,8 @@ function itemFor(day){
 function lockToday(){
   var t = today(); if(S.days[t]) return S.days[t];
   var p = poolNow(); if(!p.length) return null;
+  // 연결해 두었는데 아직(또는 끝내) 못 받았으면, 기억에 남는 구절이 빠진 목록이라 오늘 말씀으로 굳히지 않아요
+  if(HAS_API && S.api !== 'ok') return pickFor(t, p);
   S.days[t] = pickFor(t, p);
   var keys = Object.keys(S.days).sort(); while(keys.length > 120) delete S.days[keys.shift()];
   lsSet('days', S.days);
@@ -570,8 +572,22 @@ function fetchSheet(){
 function applyServer(d){
   S.api = 'ok';
   if(d && d.verses && Array.isArray(d.verses.list)) S.mem = memItems(d.verses);
-  if(d && Array.isArray(d.likes)){ S.likes = d.likes; lsSet('likes', S.likes); }
-  if(d && Array.isArray(d.copies)){ S.copies = d.copies; lsSet('copies', S.copies); }
+  var likes = d && Array.isArray(d.likes) ? d.likes : null, copies = d && Array.isArray(d.copies) ? d.copies : null;
+  if(likes && copies && lsGet('synced', '') !== API){
+    // 이 기기에서 처음 연결될 때: 연결 전에 이 기기에만 남긴 하트·필사를 서버로 올려요 (서버 것은 그대로)
+    var hasLike = {}, ckey = function(c){ return c.id + '|' + c.d + '|' + c.acc; }, hasCopy = {};
+    likes.forEach(function(x){ hasLike[x.id] = 1; });
+    copies.forEach(function(c){ hasCopy[ckey(c)] = 1; });
+    var upLikes = S.likes.filter(function(x){ return x && x.id && !hasLike[x.id]; });
+    var upCopies = S.copies.filter(function(c){ return c && c.id && !hasCopy[ckey(c)]; });
+    upLikes.slice().reverse().forEach(function(x){ send('verseLike', [{ id: x.id, t: x.t, r: x.r || '' }, true, x.at || today()]); });
+    upCopies.forEach(function(c){ send('verseCopy', [c]); });
+    likes = upLikes.concat(likes);
+    copies = copies.concat(upCopies).sort(function(a, b){ return a.d < b.d ? -1 : a.d > b.d ? 1 : 0; });
+    lsSet('synced', API);
+  }
+  if(likes){ S.likes = likes; lsSet('likes', S.likes); }
+  if(copies){ S.copies = copies; lsSet('copies', S.copies); }
   if(d && d.look){ S.look = normLook(d.look); lsSet('look', S.look); applyLook(); syncPhoto(); }
   else if(JSON.stringify(S.look) !== JSON.stringify(DEFAULT_LOOK)){
     // 서버에 아직 꾸미기가 없으면 이 기기 것을 올려요
