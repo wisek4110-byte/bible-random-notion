@@ -3,6 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- 노션 밝게/어둡게를 그대로 따라야 위젯 뒤가 흰색으로 칠해지지 않고 투명해요 -->
+<meta name="color-scheme" content="light dark">
 <title>오늘의 말씀</title>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
@@ -22,6 +24,8 @@
   --date:'Ttangs','Pretendard Variable',Pretendard,system-ui,sans-serif;
   --sans:'Pretendard Variable',Pretendard,-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Malgun Gothic','Noto Sans KR',system-ui,sans-serif;
   --w:400; --wd:500; --r:20px;
+  --m:20px;   /* 위젯 바깥 여백: 노션 오른쪽 위 '원본 보기' 버튼이 이 여백 위에 떠요 */
+  color-scheme:light dark;
 }
 :root[data-theme=dark]{
   --paper:#22231E; --paper2:#2D2E28; --pink:#E7E6DC; --psoft:#A5A799; --pline:#3A3B34; --phover:#2A2B25; --scrim:rgba(0,0,0,.5);
@@ -34,7 +38,7 @@ button{cursor:pointer}
 [hidden]{display:none!important}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .grow{flex:1}
-#app{position:fixed;inset:0;padding:1px}
+#app{position:fixed;inset:0;padding:var(--m)}
 
 /* ---------- 위젯 카드 (사진1) ---------- */
 .card{position:relative;height:100%;border-radius:var(--r);background:var(--c);color:var(--ink);overflow:hidden;cursor:pointer;
@@ -58,7 +62,7 @@ button{cursor:pointer}
 @keyframes breathe{to{opacity:.22}}
 
 /* ---------- 크게 보기 / 필사 공통 ---------- */
-.layer{position:absolute;inset:1px;border-radius:var(--r);background:var(--dc);color:var(--dink);overflow:hidden;z-index:10;--cut:var(--dc)}
+.layer{position:absolute;inset:var(--m);border-radius:var(--r);background:var(--dc);color:var(--dink);overflow:hidden;z-index:10;--cut:var(--dc)}
 .layer.anim{animation:rise .3s cubic-bezier(.2,.8,.2,1)}
 @keyframes rise{from{opacity:0;transform:translateY(12px) scale(.985)}to{opacity:1;transform:none}}
 .ib{width:40px;height:40px;border:0;background:transparent;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;color:inherit;padding:0;flex:none;transition:background-color .15s}
@@ -132,12 +136,12 @@ button{cursor:pointer}
 .cp-done .btns{display:flex;gap:8px;margin-top:12px}
 
 /* ---------- 아래에서 올라오는 메뉴 ---------- */
-.scrim{position:absolute;inset:1px;border-radius:var(--r);background:var(--scrim);z-index:30;animation:dfade .2s ease}
-.sheet{position:absolute;left:1px;right:1px;bottom:1px;max-height:calc(100% - 10px);z-index:31;background:var(--paper);color:var(--pink);
+.scrim{position:absolute;inset:var(--m);border-radius:var(--r);background:var(--scrim);z-index:30;animation:dfade .2s ease}
+.sheet{position:absolute;left:var(--m);right:var(--m);bottom:var(--m);max-height:calc(100% - var(--m) * 2 - 8px);z-index:31;background:var(--paper);color:var(--pink);
   border-radius:18px 18px var(--r) var(--r);display:flex;flex-direction:column;overflow:hidden;--cut:var(--paper);
   box-shadow:0 -8px 30px rgba(20,22,16,.14);animation:up .28s cubic-bezier(.2,.8,.2,1);color-scheme:light}
 :root[data-theme=dark] .sheet{color-scheme:dark}
-@media (min-width:600px){.sheet{left:calc(50% - 230px);right:calc(50% - 230px);bottom:10px;border-radius:18px;max-height:calc(100% - 20px)}}
+@media (min-width:600px){.sheet{left:calc(50% - 230px);right:calc(50% - 230px);bottom:calc(var(--m) + 8px);border-radius:18px;max-height:calc(100% - var(--m) * 2 - 16px)}}
 @keyframes up{from{transform:translateY(24px);opacity:0}}
 .sh-head{display:flex;align-items:center;gap:8px;padding:10px 8px 6px 18px;flex:none}
 .sh-head h3{margin:0;flex:1;font:650 15px/1.3 var(--sans)}
@@ -325,9 +329,9 @@ button{cursor:pointer}
         </div>
         <div class="fld"><div class="fh"><span class="lb">글씨 굵기</span>
           <div class="seg" id="segWeight"><button data-v="thin">가늘게</button><button data-v="normal">보통</button><button data-v="bold">굵게</button></div></div></div>
-        <div class="fld"><div class="fh"><span class="lb">메뉴 화면</span>
+        <div class="fld"><div class="fh"><span class="lb">노션 화면</span>
           <div class="seg" id="segTheme"><button data-v="auto">자동</button><button data-v="light">밝게</button><button data-v="dark">어둡게</button></div></div>
-          <p class="note">이 메뉴의 밝기예요. 말씀 카드 색은 위에서 고른 색 그대로예요.</p></div>
+          <p class="note">노션과 같은 밝기로 맞춰 주세요. 자동은 컴퓨터·휴대폰 화면 모드를 따라요. 노션만 어둡게 쓰고 있어서 위젯 뒤가 하얗게 보이면 '어둡게'를, 반대로 검게 보이면 '밝게'를 골라 주세요.</p></div>
         <p class="note" id="syncNote"></p>
       </div>
     </div>
@@ -619,7 +623,13 @@ function applyLook(){
 /* ---------- 밝게 / 어둡게 (메뉴 화면) ---------- */
 var mq = window.matchMedia ? matchMedia('(prefers-color-scheme: dark)') : null;
 var THEME = /^(light|dark|auto)$/.test(Q.get('theme') || '') ? Q.get('theme') : (lsGet('theme', 'auto') || 'auto');
-function applyTheme(){ var dark = THEME === 'dark' || (THEME === 'auto' && mq && mq.matches); document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light'); }
+/* 위젯이 노션과 같은 밝기라고 알려야 뒤가 흰색(또는 검은색)으로 칠해지지 않고 투명해요.
+   노션 설정은 위젯 안에서 볼 수 없어서, 자동은 컴퓨터·휴대폰 화면 모드를 따라요. */
+function applyTheme(){
+  var R = document.documentElement, dark = THEME === 'dark' || (THEME === 'auto' && mq && mq.matches);
+  R.setAttribute('data-theme', dark ? 'dark' : 'light');
+  R.style.colorScheme = THEME === 'auto' ? 'light dark' : THEME;
+}
 if(mq){ var onMq = function(){ if(THEME === 'auto') applyTheme(); }; if(mq.addEventListener) mq.addEventListener('change', onMq); else if(mq.addListener) mq.addListener(onMq); }
 
 /* ---------- 위젯 카드 ---------- */
